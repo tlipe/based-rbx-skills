@@ -49,8 +49,8 @@ Do not stop until you have verified your own work. Re-check module placement and
 - `services` — Long-lived modules. `return 0`. No `start()`.
 - `utils` — Client-only helpers.
 - `bootstrapper` — Entry point.
-- `ui/frames` — Dedicated UI modules. Each ModuleScript handles one specific UI (e.g., `shop`, `shop_coin`, `shop_swords`). Code inside is fully dedicated to that UI.
-- `ui/helpers` — Quick reusable helpers for UI frames. Interaction logic shared across UI modules.
+- `ui/frames` — Dedicated UI modules. Each ModuleScript owns **one existing interface** (e.g., `shop`, `shop_coin`, `shop_swords`): it programs that UI **directly against its existing instances** (find, set properties, connect events). The target instances already exist in the game tree (e.g., under StarterGui); a frame module never builds the UI hierarchy. **Never** through a UI runtime, view framework or widget system. Code inside is fully dedicated to that UI.
+- `ui/helpers` — Support modules **for `ui/frames` only**: reusable interaction logic that frame modules require. A helper must not know its consumer; a frame must not duplicate logic that already exists in a helper.
 - `ui/hud` — UI bootstrapper. `return 0`.
 
 ## Conventions
