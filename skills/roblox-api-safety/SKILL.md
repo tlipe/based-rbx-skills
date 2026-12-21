@@ -66,7 +66,7 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 | `InsertService:GetFreeModels()` / `GetFreeDecals()` | `InsertService:GetFreeModelsAsync()` / `GetFreeDecalsAsync()` |
 | `BadgeService:AwardBadge()` | `BadgeService:AwardBadgeAsync()` |
 | `AvatarEditorService:SearchCatalog()` / `GetOutfits()` / `GetInventory()` | `AvatarEditorService:SearchCatalogAsync()` / `GetOutfitsAsync()` / `GetInventoryAsync()` |
-| `TextFilterResult:GetChatForUserAsync()` (legacy chat filter) | `TextFilter:GetNonChatStringForUserAsync()` / `TextChatService` |
+| `TextFilterResult:GetChatForUserAsync()` (legacy chat filter) | `TextChatService` (TextFilter removed with legacy chat) |
 | Legacy chat: `Player.Chatted`, `ChatServiceRunner`, `Chat:FilterStringAsync` | `TextChatService` (legacy chat removed 2025-04-30) |
 | `EditableMesh:GetTriangleVertices()` / `GetVertexColor()` / `SetVertexNormal()` / `RemoveTriangle()` | Stable-ID API: `GetFaces()` / `GetVertexColors()` / `GetFaceNormals()` / `RemoveFace()` / `BatchSetValues()` (mesh creation/display: `AssetService:CreateMeshPartAsync()` / `MeshPart:ApplyMesh()`) |
 | `VirtualInputManager:Move()` / `KeyPress()` / `ClickButton()`, `Player:MoveVector` / `MoveDirection` | `InputContext` / `InputBinding` / `InputAction` + `Player:Move()` |
