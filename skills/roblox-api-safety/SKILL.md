@@ -40,7 +40,7 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 - Config values, lookup tables, module references: `const`.
 - Loop counters, accumulators, state that changes: `local`.
 - Wrong: `local httpService = game:GetService("HttpService")`
-- Right: `const HttpService = game:GetService("HttpService")`
+- Right: `const HTTP_SERVICE = game:GetService("HttpService")`
 
 ## Deprecated → Modern
 

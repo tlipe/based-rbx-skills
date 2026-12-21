@@ -1,6 +1,6 @@
 ---
 name: roblox-best-practices
-description: "Enforce Roblox Studio engineering standards, architecture, and AI-specific failure prevention. Use when writing, reviewing, extending, debugging, or architecting ANY Roblox Studio code. Prevents auto-creating missing instances, duplicating systems, breaking client/server boundaries, raw RemoteEvents/DataStoreService, and untested code."
+description: "Enforce Roblox Studio engineering standards, architecture, and AI-specific failure prevention. Use when writing, reviewing, extending, debugging, or architecting ANY Roblox Studio code. Prevents auto-creating missing instances, duplicating systems, breaking client/server boundaries, unverified waits, and untested code."
 ---
 
 # Roblox Studio Best Practices
@@ -9,18 +9,25 @@ description: "Enforce Roblox Studio engineering standards, architecture, and AI-
 Do not stop until you have verified your own work. Playtest + console check before reporting DONE. Never ship untested code.
 
 ## Code rules (strict)
+- Naming/structure items are conventions: flag them in review, do not auto-fix working code over style.
+- Technical rules (instance errors, client/server split, server validation, pcall on DataStore) are hard.
 - Code is English-only: identifiers, strings, logs, error messages. Zero Portuguese in code.
 - No comments unless explicitly requested.
 - camelCase for local variables, member values, functions, params, table keys. PascalCase for types/classes and Roblox API references. LOUD_SNAKE_CASE for `const` bindings that hold config or service references. Enum members exempt.
-- Services always `const`, never `local`. Example: `const HttpService = game:GetService("HttpService")`.
+- Services always `const`, never `local`. Example: `const HTTP_SERVICE = game:GetService("HttpService")`.
 - Module-level singletons and references that never reassign: `const`.
 - Loop counters, accumulators, mutable state: `local`.
+
+## Immutability
+- `const` freezes the binding only: reassignment errors, table contents stay mutable.
+- Immutability of table content: `table.freeze()` (see Code rules).
+- Referenced objects (Instances, values inside tables) are always mutable; `const` never reaches into them.
 
 ## Pre-work
 1. Use `search_game_tree`, `script_grep`, `script_search` — never assume structure.
 2. Check `ReplicatedStorage`, `ServerScriptService`, `ServerStorage` for existing modules. Extend before creating.
-3. If no networking/data library found, stop and report.
-4. No `WaitForChild()`/`FindFirstChild()` in ReplicatedStorage paths.
+3. No networking/data library found: ask the user. Native `RemoteEvent`/`DataStoreService` is allowed — not a blocker.
+4. `WaitForChild()`: allowed for objects that may arrive after the script runs. No arbitrarily short timeouts on critical dependencies; never use a timed result without a nil check; no repeated waits inside loops; gate critical systems with explicit init that unlocks only when required components exist.
 5. Indexes under `shared/index/` are pure data only — wrap queries in `*Helper` under `shared/utils/`.
 
 ## Instance rules
@@ -38,7 +45,7 @@ Follow api-safety skill for full list. Key rules:
 
 ## Code rules
 - Cache `FindFirstChild`/`GetService` at module load with `const`, never inside loops/events.
-- No `while true do` — use `RunService.Heartbeat`/`RenderStepped`.
+- `while true do` + `task.wait()` is fine; hook `RunService.Heartbeat`/`RenderStepped` only when a true per-frame update is needed.
 - `table.freeze()` on static tables only when mutation risk is real. One freeze at outermost level. Never freeze inside data module returns; use direct `return { ... }`.
 - No global state (`_G`, `shared`). Disconnect events when done.
 - No useless whitespace. Blank lines inside tables only to separate logical groups.
@@ -48,12 +55,12 @@ Follow api-safety skill for full list. Key rules:
 - Every line must justify its existence. No ritual code. No defensive wrappers without concrete threat.
 
 ## Networking
-- Never use `RemoteEvent`/`RemoteFunction` directly. Use project library (BridgeNet2, Red, Knit, Warp). If absent: ask user.
+- Hot-path networking: optimized libraries beat raw `RemoteEvent`/`RemoteFunction` (Warp, Zap, BridgeNet2, Red). Native remotes are allowed — never blocked; if no library exists, ask the user which to use.
 - Server always validates; client only reflects confirmed state.
 - Never trust client-supplied data. Validate type, range, ownership server-side before acting.
 
 ## Data persistence
-- Never use `DataStoreService` directly. Use project library (ProfileStore, DataKeep, KoltStore). If absent: ask user.
+- Prefer `ProfileStore` for player data: safer and more optimized, proven in major Roblox titles (https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543). Native `DataStoreService` is allowed — never blocked; `DataKeep`/`KoltStore` also fine. If no library exists, ask the user which to use.
 - Never write player data from client.
 - Wrap all DataStore calls in pcall. Log failures. Retry with backoff on throttle.
 
@@ -66,4 +73,4 @@ Follow api-safety skill for full list. Key rules:
 `start_stop_play` → `get_console_output` → fix all errors → stop.
 
 ## Utils / Helpers
-- Module >200 lines → split. Utils = pure functions, no state. Helpers = contextual logic. Helpers depend on utils, never opposite. One clear purpose per file.
+- Module over ~200 lines: consider splitting on a job boundary, not a line count. Utils = pure functions, no state. Helpers = contextual logic. Helpers depend on utils, never opposite. One clear purpose per file.
