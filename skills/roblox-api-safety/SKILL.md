@@ -57,20 +57,18 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 | `Player:LoadCharacter()` | `Player:LoadCharacterAsync()` |
 | `wait()`, `delay()`, `spawn()` | `task.wait()`, `task.delay()`, `task.spawn()` |
 | `Instance:isA()` | `Instance:IsA()` |
-| `TeleportService:TeleportToPlaceInstance()` / `TeleportToSpawnByName()` / `TeleportToPrivateServer()` / `ReserveServer()` | `TeleportService:TeleportAsync()` / `ReserveServerAsync()` |
+| `TeleportService:TeleportToPlaceInstance()` / `TeleportToSpawnByName()` / `TeleportToPrivateServer()` / `ReserveServer()` / `ReserveServerAsync()` | `TeleportService:TeleportAsync()` (reserved server: `HttpService:GenerateGUID()` + `TeleportOptions.ReservedServerId`) |
 | `MarketplaceService:GetProductInfo()` / `PlayerOwnsAsset()` | `MarketplaceService:GetProductInfoAsync()` / `PlayerOwnsAssetAsync()` |
-| `Player:GetRankInGroup()` / `GetRoleInGroup()` / `IsInGroup()` / `IsFriendsWith()` / `GetFriendsOnline()` | `Player:GetRankInGroupAsync()` / `GetRoleInGroupAsync()` / `IsInGroupAsync()` / `IsFriendsWithAsync()` / `GetFriendsOnlineAsync()` |
+| `Player:GetRankInGroup()` / `GetRoleInGroup()` / `GetRankInGroupAsync()` / `GetRoleInGroupAsync()` / `IsInGroup()` / `IsFriendsWith()` / `GetFriendsOnline()` | `GroupService:GetRolesInGroupAsync()` / `Player:IsInGroupAsync()` / `IsFriendsWithAsync()` / `GetFriendsOnlineAsync()` |
 | `Humanoid:ApplyDescription()` / `PlayEmote()` | `Humanoid:ApplyDescriptionAsync()` / `PlayEmoteAsync()` |
 | `Players:CreateHumanoidModelFromDescription()` / `GetHumanoidDescriptionFromOutfitId()` | `Players:CreateHumanoidModelFromDescriptionAsync()` / `GetHumanoidDescriptionFromOutfitIdAsync()` |
-| `Players:GetCharacterAppearanceAsync()` | `Players:GetCharacterAppearanceInfoAsync()` |
+| `Players:GetCharacterAppearanceAsync()` | `Players:CreateHumanoidModelFromDescriptionAsync()` / `CreateHumanoidModelFromUserIdAsync()` (info only, no model: `GetCharacterAppearanceInfoAsync()`) |
 | `InsertService:GetFreeModels()` / `GetFreeDecals()` | `InsertService:GetFreeModelsAsync()` / `GetFreeDecalsAsync()` |
 | `BadgeService:AwardBadge()` | `BadgeService:AwardBadgeAsync()` |
 | `AvatarEditorService:SearchCatalog()` / `GetOutfits()` / `GetInventory()` | `AvatarEditorService:SearchCatalogAsync()` / `GetOutfitsAsync()` / `GetInventoryAsync()` |
 | `TextFilterResult:GetChatForUserAsync()` (legacy chat filter) | `TextFilter:GetNonChatStringForUserAsync()` / `TextChatService` |
 | Legacy chat: `Player.Chatted`, `ChatServiceRunner`, `Chat:FilterStringAsync` | `TextChatService` (legacy chat removed 2025-04-30) |
-| `EditableMesh:GetTriangleVertices()` / `GetVertexColor()` / `SetVertexNormal()` / `RemoveTriangle()` / `CreateMeshPartAsync()` | `GetTrianglesAsync()` / `GetVerticesAsync()` / `SetVerticesAsync()` / `RemoveTrianglesAsync()` / `RemoveVerticesAsync()` |
-| `UserIds` service | `UserService` (`GetUserInfosByUserIdsAsync()`) |
-| `AudioService` (hallucination trap; never existed in modern engine) | `SoundService` + `Audio` / `Sound` instances |
+| `EditableMesh:GetTriangleVertices()` / `GetVertexColor()` / `SetVertexNormal()` / `RemoveTriangle()` | Stable-ID API: `GetFaces()` / `GetVertexColors()` / `GetFaceNormals()` / `RemoveFace()` / `BatchSetValues()` (mesh creation/display: `AssetService:CreateMeshPartAsync()` / `MeshPart:ApplyMesh()`) |
 | `VirtualInputManager:Move()` / `KeyPress()` / `ClickButton()`, `Player:MoveVector` / `MoveDirection` | `InputContext` / `InputBinding` / `InputAction` + `Player:Move()` |
 | `AssetImportService:UploadAssetFromPathAsync()` / `UploadAssetFromContentAsync()` | `UploadVersionedAssetFromPathAsync()` / `UploadVersionedAssetFromContentAsync()` |
 | `PlaceSettings:Get*/Set*Custom*` appearance/animation props | AvatarRules override props |
@@ -87,14 +85,14 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 | `HopperBin` | `Tool` |
 
 ### Properties
-`BasePart.Velocity`, `BasePart.RotVelocity`, `Humanoid.Torso`, `Player.CharacterAppearance`, `Workspace.FilteringEnabled`, `Lighting.Intent` / `Lighting.Quality` (use `Lighting:LightingStyle`) — all deprecated.
+`BasePart.Velocity`, `BasePart.RotVelocity`, `Humanoid.Torso`, `Player.CharacterAppearance`, `Workspace.FilteringEnabled`, `Lighting.Technology` / `Lighting.Intent` / `Lighting.Quality` (use `Lighting.LightingStyle` + `Lighting.PrioritizeLightingQuality`) — all deprecated.
 
 ## Removed from engine (do not generate)
 `StudioService:RequestClose`, `GeometryService:StitchMeshesAsync`, `CaptureService:PostToFeedAsync` / `CaptureSaved` / `ScreenshotHud` props, `TeamCreateService:ToggleManageCollaborators`, `Workspace:CSGAsyncDynamicCollision`, `AdPortal:TeleportConfirmed` / `TeleportRejected`, `AdService:PortalPrompt` (removed 2025-08), `StreamingService`, `ChatbotUIService` (removed 2026-02), legacy `AnimatedImage` (2026-10), `Blob` (2026-12), lowercase aliases `BasePart.size` / `Part.shape` (2026-06), legacy chat system (removed 2025-04-30).
 
 ## Valid in Studio 2026 — never flag
 - `HttpService:GetAsync` / `PostAsync` / `RequestAsync`
-- `Lighting:LightingStyle` + `Enum.LightingStyle` / `Lighting:PrioritizeLightingQuality`
+- `Lighting.LightingStyle` property + `Enum.LightingStyle` / `Lighting.PrioritizeLightingQuality` (property, not method)
 - `workspace:GetPartBoundsInBox()` + `OverlapParams`
 - `NavigationService:FindPathAsync`, `NavigationPathFollower`, `NavigationGenerator`, `NavigationMeshConfiguration`
 - `TelemetryService` (`LogCounter` / `LogEvent` / `LogStat`), `DataStore:GetVersionAtTimeAsync`
@@ -145,7 +143,7 @@ On `"attempt to assign to const variable"`: the variable was declared `const`. E
 - No `Region3` (use `GetPartBoundsInBox()`)
 - `task.wait`/`task.spawn`/`task.delay` instead of `wait()`/`spawn()`/`delay()`
 - No legacy chat (`Player.Chatted`, `ChatServiceRunner`); `TextChatService` only
-- Sync→Async wave (2025-12): `...Async` twins for Player group methods, `MarketplaceService`, `Humanoid:ApplyDescription`/`PlayEmote`, `InsertService`, `BadgeService`, `AvatarEditorService`
+- Sync→Async wave (2025-12): `...Async` twins for `MarketplaceService`, `Humanoid:ApplyDescription`/`PlayEmote`, `InsertService`, `BadgeService`, `AvatarEditorService`; group rank/role checks use `GroupService:GetRolesInGroupAsync()` (Player async rank/role twins deprecated)
 - No API from the Removed list
 - DataStore calls use async variants
 - Character spawning uses `LoadCharacterAsync()`
