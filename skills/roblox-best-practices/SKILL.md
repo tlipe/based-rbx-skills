@@ -26,7 +26,7 @@ Do not stop until you have verified your own work. Playtest + console check befo
 ## Pre-work
 1. Use `search_game_tree`, `script_grep`, `script_search` — never assume structure.
 2. Check `ReplicatedStorage`, `ServerScriptService`, `ServerStorage` for existing modules. Extend before creating.
-3. No networking/data library found: ask the user. Native `RemoteEvent`/`DataStoreService` is allowed — not a blocker.
+3. No networking/data library found: decide autonomously — adopt one or fall back to native `RemoteEvent`/`DataStoreService`. Never block on the user.
 4. `WaitForChild()`: allowed for objects that may arrive after the script runs. No arbitrarily short timeouts on critical dependencies; never use a timed result without a nil check; no repeated waits inside loops; gate critical systems with explicit init that unlocks only when required components exist.
 5. Indexes under `shared/index/` are pure data only — wrap queries in `*Helper` under `shared/utils/`.
 
@@ -55,12 +55,12 @@ Follow api-safety skill for full list. Key rules:
 - Every line must justify its existence. No ritual code. No defensive wrappers without concrete threat.
 
 ## Networking
-- Hot-path networking: optimized libraries beat raw `RemoteEvent`/`RemoteFunction` (Warp, Zap, BridgeNet2, Red). Native remotes are allowed — never blocked; if no library exists, ask the user which to use.
+- Hot-path networking: optimized libraries beat raw `RemoteEvent`/`RemoteFunction` (Warp, Zap, BridgeNet2, Red). Native remotes are allowed — never blocked; no library present: pick one autonomously.
 - Server always validates; client only reflects confirmed state.
 - Never trust client-supplied data. Validate type, range, ownership server-side before acting.
 
 ## Data persistence
-- Prefer `ProfileStore` for player data: safer and more optimized, proven in major Roblox titles (https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543). Native `DataStoreService` is allowed — never blocked; `DataKeep`/`KoltStore` also fine. If no library exists, ask the user which to use.
+- Prefer `ProfileStore` for player data: safer and more optimized, proven in major Roblox titles (https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543). Native `DataStoreService` is allowed — never blocked; `DataKeep`/`KoltStore` also fine; no library present: pick one autonomously.
 - Never write player data from client.
 - Wrap all DataStore calls in pcall. Log failures. Retry with backoff on throttle.
 
@@ -74,3 +74,4 @@ Follow api-safety skill for full list. Key rules:
 
 ## Utils / Helpers
 - Module over ~200 lines: consider splitting on a job boundary, not a line count. Utils = pure functions, no state. Helpers = contextual logic. Helpers depend on utils, never opposite. One clear purpose per file.
+- Create `Utils`/`Helpers` folders opportunistically to keep modules small and code readable. Place them at strategic points — `ReplicatedStorage`, `ServerStorage`, `ServerScriptService` — not a fixed location; recommended, never rigid.
