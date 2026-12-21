@@ -68,7 +68,7 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 | `AvatarEditorService:SearchCatalog()` / `GetOutfits()` / `GetInventory()` | `AvatarEditorService:SearchCatalogAsync()` / `GetOutfitsAsync()` / `GetInventoryAsync()` |
 | `TextFilterResult:GetChatForUserAsync()` (legacy chat filter) | `TextChatService` (TextFilter removed with legacy chat) |
 | Legacy chat: `Player.Chatted`, `ChatServiceRunner`, `Chat:FilterStringAsync` | `TextChatService` (legacy chat removed 2025-04-30) |
-| `EditableMesh:GetTriangleVertices()` / `GetVertexColor()` / `SetVertexNormal()` / `RemoveTriangle()` | Stable-ID API: `GetFaces()` / `GetVertexColors()` / `GetFaceNormals()` / `RemoveFace()` / `BatchSetValues()` (mesh creation/display: `AssetService:CreateMeshPartAsync()` / `MeshPart:ApplyMesh()`) |
+| `EditableMesh:GetTriangleVertices()` / `GetVertexColor()` / `SetVertexNormal()` / `RemoveTriangle()` (legacy mesh API; no 1:1 replacements) | Stable-ID API: `GetFaceVertices()` / `GetVertexColors()` + `GetColor()` / `SetNormal()` / `RemoveFace()` (faces may be quads); batch edits: `BatchSetValues()`; display/collision rebuild: `AssetService:CreateMeshPartAsync()` / `MeshPart:ApplyMesh()` |
 | `VirtualInputManager:Move()` / `KeyPress()` / `ClickButton()`, `Player:MoveVector` / `MoveDirection` | `InputContext` / `InputBinding` / `InputAction` + `Player:Move()` |
 | `AssetImportService:UploadAssetFromPathAsync()` / `UploadAssetFromContentAsync()` | `UploadVersionedAssetFromPathAsync()` / `UploadVersionedAssetFromContentAsync()` |
 | `PlaceSettings:Get*/Set*Custom*` appearance/animation props | AvatarRules override props |
@@ -85,7 +85,7 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 | `HopperBin` | `Tool` |
 
 ### Properties
-`BasePart.Velocity`, `BasePart.RotVelocity`, `Humanoid.Torso`, `Player.CharacterAppearance`, `Workspace.FilteringEnabled`, `Lighting.Technology` / `Lighting.Intent` / `Lighting.Quality` (use `Lighting.LightingStyle` + `Lighting.PrioritizeLightingQuality`) — all deprecated.
+`BasePart.Velocity`, `BasePart.RotVelocity`, `Humanoid.Torso`, `Player.CharacterAppearance`, `Workspace.FilteringEnabled`, `Lighting.Technology` (use `Lighting.LightingStyle` + `Lighting.PrioritizeLightingQuality`) — all deprecated.
 
 ## Removed from engine (do not generate)
 `StudioService:RequestClose`, `GeometryService:StitchMeshesAsync`, `CaptureService:PostToFeedAsync` / `CaptureSaved` / `ScreenshotHud` props, `TeamCreateService:ToggleManageCollaborators`, `Workspace:CSGAsyncDynamicCollision`, `AdPortal:TeleportConfirmed` / `TeleportRejected`, `AdService:PortalPrompt` (removed 2025-08), `StreamingService`, `ChatbotUIService` (removed 2026-02), legacy `AnimatedImage` (2026-10), `Blob` (2026-12), lowercase aliases `BasePart.size` / `Part.shape` (2026-06), legacy chat system (removed 2025-04-30).
@@ -145,7 +145,7 @@ On `"attempt to assign to const variable"`: the variable was declared `const`. E
 - No legacy chat (`Player.Chatted`, `ChatServiceRunner`); `TextChatService` only
 - Sync→Async wave (2025-12): `...Async` twins for `MarketplaceService`, `Humanoid:ApplyDescription`/`PlayEmote`, `InsertService`, `BadgeService`, `AvatarEditorService`; group rank/role checks use `GroupService:GetRolesInGroupAsync()` (Player async rank/role twins deprecated)
 - No API from the Removed list
-- DataStore calls use async variants
+- DataStoreService calls: `GetAsync`/`SetAsync`/`UpdateAsync` are the current API — pcall every call, backoff on throttle
 - Character spawning uses `LoadCharacterAsync()`
 - `const` used for immutable bindings (services, config, references that never reassign)
 - Services use `const`, not `local`

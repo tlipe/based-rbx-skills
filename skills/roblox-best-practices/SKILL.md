@@ -31,7 +31,9 @@ Do not stop until you have verified your own work. Playtest + console check befo
 5. Indexes under `shared/index/` are pure data only — wrap queries in `*Helper` under `shared/utils/`.
 
 ## Instance rules
-Never auto-create missing instances. Detect absence → `error("[System] Missing: path")` → return early.
+Do not auto-create missing instances unless creating them is the task.
+- Required dependency: `if not dep then error("[System] Missing: dep") end` — `error()` aborts; nothing after it runs.
+- Optional dependency: `if not dep then warn("[System] Missing optional: dep") return end`.
 
 ## Luau syntax enforcement
 Follow api-safety skill for full list. Key rules:
@@ -44,7 +46,7 @@ Follow api-safety skill for full list. Key rules:
 - Floor division (`//`) over `math.floor(a / b)`.
 
 ## Code rules
-- Cache `FindFirstChild`/`GetService` at module load with `const`, never inside loops/events.
+- Cache `GetService` and stable refs at module load with `const`, never inside loops/events. `FindFirstChild` can be nil at load: never `const` a possibly-nil result — use the Pre-work 4 wait rules for late dependencies.
 - `while true do` + `task.wait()` is fine; hook `RunService.Heartbeat`/`RenderStepped` only when a true per-frame update is needed.
 - `table.freeze()` on static tables only when mutation risk is real. One freeze at outermost level. Never freeze inside data module returns; use direct `return { ... }`.
 - No global state (`_G`, `shared`). Disconnect events when done.
@@ -68,6 +70,8 @@ Follow api-safety skill for full list. Key rules:
 | Client | Server |
 |--------|--------|
 | Visual, animation, sound, UI | Hitbox, cooldown, data, state, source of truth |
+
+Not absolute: animations/sounds can be replicated or local; client may predict movement/actions; server reconciles and validates all claims.
 
 ## Testing (when MCP available)
 `start_stop_play` → `get_console_output` → fix all errors → stop.
