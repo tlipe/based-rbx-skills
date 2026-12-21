@@ -1,6 +1,6 @@
 ---
 name: roblox-api-safety
-description: Detect and prevent deprecated Roblox API usage in Luau code. Triggers on Roblox/Luau code requests, deprecated methods, API errors, or API validation. Scans for deprecated APIs and auto-corrects with modern replacements.
+description: Detect and prevent deprecated or fabricated Roblox API usage in Luau code. Triggers on Roblox/Luau code requests, deprecated methods, API errors, or API validation. Forces modern current components, scans for deprecated and hallucinated APIs, auto-corrects with verified replacements.
 ---
 
 # Roblox API Safety
@@ -9,6 +9,9 @@ Scan all Luau code for deprecated APIs. Flag and replace before execution.
 
 ## Verification
 Do not stop until you have verified your own work. Re-check generated code against this list before reporting DONE.
+
+## Never fabricate APIs
+A service, method or property that is not in this list or the live reference does not exist — never generate it. Common hallucination traps: `AudioService` (real: `SoundService`), `UserIds` service (real: `UserService`), `VirtualInputManager` input methods (internal; use `InputContext`/`InputBinding`/`InputAction`). When in doubt, verify against https://create.roblox.com/docs/reference/engine before generating code.
 
 ## Code rules (strict)
 - Code is English-only: identifiers, strings, logs, error messages. Zero Portuguese in code.
@@ -47,10 +50,30 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 | camelCase methods | PascalCase equivalent |
 | `getService()` | `GetService()` |
 | `Humanoid:LoadAnimation()` | `Animator:LoadAnimation()` |
-| `FindPartOnRay()`, `FindPartOnRayWithIgnoreList()`, `FindPartsInRegion3()` | `workspace:Raycast()` + `RaycastParams` |
+| `FindPartOnRay()`, `FindPartOnRayWithIgnoreList()` | `workspace:Raycast()` + `RaycastParams` |
+| `FindPartsInRegion3()`, `IsRegion3Empty()` | `workspace:GetPartBoundsInBox()` + `OverlapParams` |
 | `UserHasBadge()` | `UserHasBadgeAsync()` |
 | `makeJoints()` | Constraints |
 | `Player:LoadCharacter()` | `Player:LoadCharacterAsync()` |
+| `wait()`, `delay()`, `spawn()` | `task.wait()`, `task.delay()`, `task.spawn()` |
+| `Instance:isA()` | `Instance:IsA()` |
+| `TeleportService:TeleportToPlaceInstance()` / `TeleportToSpawnByName()` / `TeleportToPrivateServer()` / `ReserveServer()` | `TeleportService:TeleportAsync()` / `ReserveServerAsync()` |
+| `MarketplaceService:GetProductInfo()` / `PlayerOwnsAsset()` | `MarketplaceService:GetProductInfoAsync()` / `PlayerOwnsAssetAsync()` |
+| `Player:GetRankInGroup()` / `GetRoleInGroup()` / `IsInGroup()` / `IsFriendsWith()` / `GetFriendsOnline()` | `Player:GetRankInGroupAsync()` / `GetRoleInGroupAsync()` / `IsInGroupAsync()` / `IsFriendsWithAsync()` / `GetFriendsOnlineAsync()` |
+| `Humanoid:ApplyDescription()` / `PlayEmote()` | `Humanoid:ApplyDescriptionAsync()` / `PlayEmoteAsync()` |
+| `Players:CreateHumanoidModelFromDescription()` / `GetHumanoidDescriptionFromOutfitId()` | `Players:CreateHumanoidModelFromDescriptionAsync()` / `GetHumanoidDescriptionFromOutfitIdAsync()` |
+| `Players:GetCharacterAppearanceAsync()` | `Players:GetCharacterAppearanceInfoAsync()` |
+| `InsertService:GetFreeModels()` / `GetFreeDecals()` | `InsertService:GetFreeModelsAsync()` / `GetFreeDecalsAsync()` |
+| `BadgeService:AwardBadge()` | `BadgeService:AwardBadgeAsync()` |
+| `AvatarEditorService:SearchCatalog()` / `GetOutfits()` / `GetInventory()` | `AvatarEditorService:SearchCatalogAsync()` / `GetOutfitsAsync()` / `GetInventoryAsync()` |
+| `TextFilterResult:GetChatForUserAsync()` (legacy chat filter) | `TextFilter:GetNonChatStringForUserAsync()` / `TextChatService` |
+| Legacy chat: `Player.Chatted`, `ChatServiceRunner`, `Chat:FilterStringAsync` | `TextChatService` (legacy chat removed 2025-04-30) |
+| `EditableMesh:GetTriangleVertices()` / `GetVertexColor()` / `SetVertexNormal()` / `RemoveTriangle()` / `CreateMeshPartAsync()` | `GetTrianglesAsync()` / `GetVerticesAsync()` / `SetVerticesAsync()` / `RemoveTrianglesAsync()` / `RemoveVerticesAsync()` |
+| `UserIds` service | `UserService` (`GetUserInfosByUserIdsAsync()`) |
+| `AudioService` (hallucination trap; never existed in modern engine) | `SoundService` + `Audio` / `Sound` instances |
+| `VirtualInputManager:Move()` / `KeyPress()` / `ClickButton()`, `Player:MoveVector` / `MoveDirection` | `InputContext` / `InputBinding` / `InputAction` + `Player:Move()` |
+| `AssetImportService:UploadAssetFromPathAsync()` / `UploadAssetFromContentAsync()` | `UploadVersionedAssetFromPathAsync()` / `UploadVersionedAssetFromContentAsync()` |
+| `PlaceSettings:Get*/Set*Custom*` appearance/animation props | AvatarRules override props |
 | `table.foreach()`, `table.foreachi()`, `table.getn()` | Generic `for` loops / `#t` |
 
 ### Classes
@@ -64,7 +87,20 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 | `HopperBin` | `Tool` |
 
 ### Properties
-`BasePart.Velocity`, `BasePart.RotVelocity`, `Humanoid.Torso`, `Player.CharacterAppearance`, `Workspace.FilteringEnabled` — all deprecated.
+`BasePart.Velocity`, `BasePart.RotVelocity`, `Humanoid.Torso`, `Player.CharacterAppearance`, `Workspace.FilteringEnabled`, `Lighting.Intent` / `Lighting.Quality` (use `Lighting:LightingStyle`) — all deprecated.
+
+## Removed from engine (do not generate)
+`StudioService:RequestClose`, `GeometryService:StitchMeshesAsync`, `CaptureService:PostToFeedAsync` / `CaptureSaved` / `ScreenshotHud` props, `TeamCreateService:ToggleManageCollaborators`, `Workspace:CSGAsyncDynamicCollision`, `AdPortal:TeleportConfirmed` / `TeleportRejected`, `AdService:PortalPrompt` (removed 2025-08), `StreamingService`, `ChatbotUIService` (removed 2026-02), legacy `AnimatedImage` (2026-10), `Blob` (2026-12), lowercase aliases `BasePart.size` / `Part.shape` (2026-06), legacy chat system (removed 2025-04-30).
+
+## Valid in Studio 2026 — never flag
+- `HttpService:GetAsync` / `PostAsync` / `RequestAsync`
+- `Lighting:LightingStyle` + `Enum.LightingStyle` / `Lighting:PrioritizeLightingQuality`
+- `workspace:GetPartBoundsInBox()` + `OverlapParams`
+- `NavigationService:FindPathAsync`, `NavigationPathFollower`, `NavigationGenerator`, `NavigationMeshConfiguration`
+- `TelemetryService` (`LogCounter` / `LogEvent` / `LogStat`), `DataStore:GetVersionAtTimeAsync`
+- `Selection:SelectionChangedThisFrame`, `AuthService` (`CanPromptAccountLinkAsync` / `PromptAccountLinkAsync`)
+- `TextChatService` (`SendUniverseChatMessageAsync`, `OnIncomingMessage`, `CanUsersDirectChatAsync`), `KeyCode.Touch`
+- `Model:GetMass`, `Instance:ClearAllChildren`, `Instance:Destroy`
 
 ## Migration patterns
 
@@ -107,6 +143,10 @@ On `"attempt to assign to const variable"`: the variable was declared `const`. E
 - Raycast via `workspace:Raycast()` + `RaycastParams`
 - Animations via `Animator:LoadAnimation()`
 - No `Region3` (use `GetPartBoundsInBox()`)
+- `task.wait`/`task.spawn`/`task.delay` instead of `wait()`/`spawn()`/`delay()`
+- No legacy chat (`Player.Chatted`, `ChatServiceRunner`); `TextChatService` only
+- Sync→Async wave (2025-12): `...Async` twins for Player group methods, `MarketplaceService`, `Humanoid:ApplyDescription`/`PlayEmote`, `InsertService`, `BadgeService`, `AvatarEditorService`
+- No API from the Removed list
 - DataStore calls use async variants
 - Character spawning uses `LoadCharacterAsync()`
 - `const` used for immutable bindings (services, config, references that never reassign)

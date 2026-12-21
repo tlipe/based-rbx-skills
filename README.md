@@ -2,10 +2,10 @@
 
 # Based Rbx Skills
 
-**Agent skills for Roblox Studio development.** Professional-grade discipline for Luau syntax, API safety, architecture, spatial reasoning, and engineering practices across all AI-assisted code generation.
+**Agent skills for Roblox Studio development.** Professional-grade discipline for Luau syntax, API safety, architecture, and engineering practices across all AI-assisted code generation.
 
 [![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-5-green.svg)](#skills)
+[![Skills](https://img.shields.io/badge/skills-3-green.svg)](#skills)
 [![Luau](https://img.shields.io/badge/Luau-Roblox%20Studio%202026-orange.svg)](https://create.roblox.com/docs/luau)
 
 </div>
@@ -37,9 +37,7 @@ git clone https://github.com/tlipe/based-rbx-skills.git .agents/skills/based-rbx
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
 | [`roblox-api-safety`](skills/roblox-api-safety/SKILL.md) | Any Roblox/Luau code request | Detects deprecated APIs, enforces modern binding rules, and auto-corrects with current replacements. |
-| [`roblox-luau`](skills/roblox-luau/SKILL.md) | Auto-loaded on all Luau output | Binding discipline, naming conventions, type system usage, modern require syntax, string interpolation, compound assignment. |
 | [`roblox-ddd`](skills/roblox-ddd/SKILL.md) | Architecture / module structure tasks | Domain-driven layout for Roblox: shared/server/client separation, controller/service lifecycle, index-as-data rule, direct `return { ... }` tables. |
-| [`roblox-geometry`](skills/roblox-geometry/SKILL.md) | CFrame, Vector3, movement, orientation | Spatial reasoning contract: coordinate-space discipline, LookVector derivation, right-vector cross order, Q/E yaw signs, top-down camera exceptions. |
 | [`roblox-best-practices`](skills/roblox-best-practices/SKILL.md) | Writing, reviewing, debugging any Studio code | Instance creation guards, networking/data-store abstraction, client/server boundary enforcement, validation rules, testing workflow. |
 
 ---
