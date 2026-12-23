@@ -79,3 +79,6 @@ Not absolute: animations/sounds can be replicated or local; client may predict m
 ## Utils / Helpers
 - Module over ~200 lines: consider splitting on a job boundary, not a line count. Utils = pure functions, no state. Helpers = contextual logic. Helpers depend on utils, never opposite. One clear purpose per file.
 - Create `Utils`/`Helpers` folders opportunistically to keep modules small and code readable. Place them at strategic points — `ReplicatedStorage`, `ServerStorage`, `ServerScriptService` — not a fixed location; recommended, never rigid.
+- Never stuff unrelated systems into one ~1000-line script. Each future AI session touching one bug re-reads the whole file; that repeated full-file read is what drains free AI quotas and paid plans.
+- Modularize from the start: one responsibility per module, small public surface — future fixes read only the one module involved.
+- Size is a context cost, not a hard cap: split on a job boundary whenever the reader must scroll past unrelated code to find one thing.
