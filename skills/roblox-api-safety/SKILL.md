@@ -100,6 +100,17 @@ These are supported in Roblox Studio 2026. Never flag them as invalid:
 - `TextChatService` (`SendUniverseChatMessageAsync`, `OnIncomingMessage`, `CanUsersDirectChatAsync`), `KeyCode.Touch`
 - `Model:GetMass`, `Instance:ClearAllChildren`, `Instance:Destroy`
 
+## New-class type traps
+Never extrapolate property types from a sibling class (`ParticleEmitter` 3D ↔ `ParticleEmitter2D`); verify each type in the docs before assigning. Incident: `makeEmitter` set `SpreadAngle = Vector2.new(360, 360)` on a `ParticleEmitter2D` — copied from the 3D API; on `ParticleEmitter2D` the property is a float (degrees), wrong-type assignment fails.
+
+Same-name properties with different types (verified 2026-12 docs):
+| Property | 3D `ParticleEmitter` | 2D `ParticleEmitter2D` |
+|----------|----------------------|------------------------|
+| `SpreadAngle` | `Vector2` (x=vertical, y=horizontal, deg) | `float` (deg; `360` = all directions) |
+| `Acceleration` | `Vector3` (studs/s²) | `Vector2` (offset units/s²) |
+
+2D-only props: `Blend`, `EmissionAngle`, `EmissionMode`, `EmissionOffset`, `EmissionSpread`, `LockedToParent`, `ZIndex`. 3D-only: `EmissionDirection`, `LightEmission`, `LockedToPart`, `Orientation`, `Shape*`, `Texture`, `VelocityInheritance`, `WindAffectsDrag`, `ZOffset`. No `EmissionRate` (it's `Rate`), no `Angle`/`AngleRange` (2D uses `EmissionAngle`/`SpreadAngle`).
+
 ## Migration patterns
 
 **Raycast:**
@@ -143,12 +154,13 @@ On `"attempt to assign to const variable"`: the variable was declared `const`. E
 - No `Region3` (use `GetPartBoundsInBox()`)
 - `task.wait`/`task.spawn`/`task.delay` instead of `wait()`/`spawn()`/`delay()`
 - No legacy chat (`Player.Chatted`, `ChatServiceRunner`); `TextChatService` only
-- Sync→Async wave (2025-12): `...Async` twins for `MarketplaceService`, `Humanoid:ApplyDescription`/`PlayEmote`, `InsertService`, `BadgeService`, `AvatarEditorService`; group rank/role checks use `GroupService:GetRolesInGroupAsync()` (Player async rank/role twins deprecated)
+- Sync→Async wave (2025-12): `...Async` twins for `MarketplaceService`, `Humanoid:ApplyDescription`/`PlayEmote`, `InsertService`, `BadgeService`, `AvatarEditorService`; group rank/role checks use `GroupService:GetRolesInGroupAsync()` (Player async rank/role twins deprecated). This is a list of renamed methods, not a rule: never append `Async` to a method that already ends in `Async` (DataStore `GetAsync`/`SetAsync`/`UpdateAsync` are the final official names)
 - No API from the Removed list
-- DataStoreService calls: `GetAsync`/`SetAsync`/`UpdateAsync` are the current API — pcall every call, backoff on throttle
+- DataStoreService calls: `GetAsync` / `SetAsync` / `UpdateAsync` are the official method names — the `Async` suffix is already part of the name; never invent an extra suffix (`GetAsyncAsync`, `UpdateAsyncAsync` do not exist). pcall every call, backoff on throttle
 - Character spawning uses `LoadCharacterAsync()`
 - `const` used for immutable bindings (services, config, references that never reassign)
 - Services use `const`, not `local`
 - No `table.foreach`, `table.foreachi`, `table.getn`
+- `ParticleEmitter2D` types differ from 3D `ParticleEmitter` (e.g. `SpreadAngle` float vs Vector2) — verify property types in docs before assigning
 
 If uncertain: https://create.roblox.com/docs/reference/engine
