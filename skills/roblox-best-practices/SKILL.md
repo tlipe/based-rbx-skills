@@ -47,7 +47,7 @@ Follow api-safety skill for full list. Key rules:
 
 ## Code rules
 - Cache `GetService` and stable refs at module load with `const`, never inside loops/events. `FindFirstChild` can be nil at load: never `const` a possibly-nil result — use the Pre-work 4 wait rules for late dependencies.
-- `while true do` + `task.wait()` is fine; hook `RunService.Heartbeat`/`RenderStepped` only when a true per-frame update is needed.
+- `while true do` + `task.wait()` is fine. Per-frame hooks only for true per-frame work, and pick the event by simulation phase: writes that affect physics → `RunService.PreSimulation`; reads depending on physics results → `RunService.PostSimulation`; `PreRender`/`PostRender` bracket the render pass; `PreAnimation` runs before animation evaluation; `Heartbeat`/`RenderStepped` only for generic per-frame logic; `RunService:BindToRenderStep()` when stepping inside a specific render phase.
 - `table.freeze()` on static tables only when mutation risk is real. One freeze at outermost level. Never freeze inside data module returns; use direct `return { ... }`.
 - No global state (`_G`, `shared`). Disconnect events when done.
 - No useless whitespace. Blank lines inside tables only to separate logical groups.
@@ -60,6 +60,7 @@ Follow api-safety skill for full list. Key rules:
 - Hot-path networking: optimized libraries beat raw `RemoteEvent`/`RemoteFunction` (Warp, Zap, BridgeNet2, Red). Native remotes are allowed — never blocked; no library present: pick one autonomously.
 - Server always validates; client only reflects confirmed state.
 - Never trust client-supplied data. Validate type, range, ownership server-side before acting.
+- Event scoping (hard rule): one player's event is never everyone's event. A player-originated remote must not apply to global or all-player state — an effect that touched every client from a single player's event is a breach, not a feature. Server validates the claim, then broadcasts explicitly; never fan a player event out to all clients.
 
 ## Data persistence
 - Prefer `ProfileStore` for player data: safer and more optimized, proven in major Roblox titles (https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543). Native `DataStoreService` is allowed — never blocked; `DataKeep`/`KoltStore` also fine; no library present: pick one autonomously.
@@ -79,6 +80,5 @@ Not absolute: animations/sounds can be replicated or local; client may predict m
 ## Utils / Helpers
 - Module over ~200 lines: consider splitting on a job boundary, not a line count. Utils = pure functions, no state. Helpers = contextual logic. Helpers depend on utils, never opposite. One clear purpose per file.
 - Create `Utils`/`Helpers` folders opportunistically to keep modules small and code readable. Place them at strategic points — `ReplicatedStorage`, `ServerStorage`, `ServerScriptService` — not a fixed location; recommended, never rigid.
-- Never stuff unrelated systems into one ~1000-line script. Each future AI session touching one bug re-reads the whole file; that repeated full-file read is what drains free AI quotas and paid plans.
-- Modularize from the start: one responsibility per module, small public surface — future fixes read only the one module involved.
-- Size is a context cost, not a hard cap: split on a job boundary whenever the reader must scroll past unrelated code to find one thing.
+- Split on cohesion, coupling, testability, and one responsibility per module — not on line count. Context economy is a secondary bonus: modular code means each future fix reads only the module involved, while a ~1000-line monolith forces full-file re-reads that drain free and paid AI quotas.
+- Over-fragmenting is its own failure: more fragments add navigation, dependencies, and comprehension cost. Stop splitting when the system coheres — size is a context cost, never a hard cap.
