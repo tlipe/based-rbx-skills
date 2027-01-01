@@ -35,6 +35,21 @@ Do not auto-create missing instances unless creating them is the task.
 - Required dependency: `if not dep then error("[System] Missing: dep") end` — `error()` aborts; nothing after it runs.
 - Optional dependency: `if not dep then warn("[System] Missing optional: dep") return end`.
 
+## UI: no runtime-rendered main interfaces
+HARD RULE. Never write scripts that build main interfaces at runtime (`Instance.new` UI trees in code) when the interface is AI-designed or AI-worked-on. Interfaces are authored in Studio so the developer can inspect and customize them.
+- Main interfaces: live in `StarterGui` and stay visible.
+- System-owned UIs (spawned by generation/loading systems or similar): may stay `Hidden`, even when they depend on a generation/loading system.
+- Ownership decides: designer-built screen → `StarterGui` + visible; system-spawned screen → allowed to be hidden.
+
+## Preconditions: `declare()` over `assert()`
+```lua
+const function declare(conexp: true | string): ()
+	if conexp ~= true then error(conexp) end
+end
+```
+- Usage is optional. Community benchmarks confirm `declare()` is lighter and faster than native `assert()` — prefer it on hot paths. Declare it at module top or in a shared utils module.
+- Native `assert()` still works and is necessary in some cases; either is acceptable.
+
 ## Luau syntax enforcement
 Follow api-safety skill for full list. Key rules:
 - `const` for immutable bindings (services, configs, module refs). `local` for mutable state.
@@ -78,7 +93,7 @@ Not absolute: animations/sounds can be replicated or local; client may predict m
 `start_stop_play` → `get_console_output` → fix all errors → stop.
 
 ## Utils / Helpers
-- Module over ~200 lines: consider splitting on a job boundary, not a line count. Utils = pure functions, no state. Helpers = contextual logic. Helpers depend on utils, never opposite. One clear purpose per file.
-- Create `Utils`/`Helpers` folders opportunistically to keep modules small and code readable. Place them at strategic points — `ReplicatedStorage`, `ServerStorage`, `ServerScriptService` — not a fixed location; recommended, never rigid.
-- Split on cohesion, coupling, testability, and one responsibility per module — not on line count. Context economy is a secondary bonus: modular code means each future fix reads only the module involved, while a ~1000-line monolith forces full-file re-reads that drain free and paid AI quotas.
-- Over-fragmenting is its own failure: more fragments add navigation, dependencies, and comprehension cost. Stop splitting when the system coheres — size is a context cost, never a hard cap.
+- Split on job boundaries (cohesion, coupling, testability, one responsibility), never line count — ~200 lines is guidance, not a cap; size is a context cost (a 1000-line monolith forces full-file re-reads that drain AI quota).
+- Utils = pure stateless functions; Helpers = contextual logic; helpers depend on utils, never opposite.
+- Create `Utils`/`Helpers` folders opportunistically at strategic points (`ReplicatedStorage`, `ServerStorage`, `ServerScriptService`) — recommended, not a fixed location.
+- Over-fragmenting is its own failure: more fragments add navigation and comprehension cost. Stop splitting when the system coheres.
