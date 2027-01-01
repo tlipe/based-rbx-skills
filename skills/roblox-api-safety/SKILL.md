@@ -146,17 +146,8 @@ On `"attempt to assign to const variable"`: the variable was declared `const`. E
 
 ## Checklist
 - Engine class members PascalCase — global Lua libraries keep their own casing (`task.wait()`, `table.insert()`, `math.clamp()`, `string.format()`), never "fix" standard library names
-- No BodyMover classes
-- Raycast via `workspace:Raycast()` + `RaycastParams`
-- Animations via `Animator:LoadAnimation()`
-- No `Region3` (`GetPartBoundsInBox()` approximate; `workspace:GetPartsInPart()` for exact geometry)
-- `task.wait`/`task.spawn`/`task.delay` instead of `wait()`/`spawn()`/`delay()`
-- No legacy Chat system (`ChatServiceRunner`, `Chat:FilterStringAsync`); chat logic via `TextChatService` — `Player.Chatted` stays valid, only `recipient` is deprecated
-- Sync→Async wave (2025-12): `...Async` twins for `MarketplaceService`, `Humanoid:ApplyDescription`/`PlayEmote`, `InsertService`, `BadgeService`, `AvatarEditorService`; group rank/role checks use `GroupService:GetRolesInGroupAsync()` (Player async rank/role twins deprecated). This is a list of renamed methods, not a rule: never append `Async` to a method that already ends in `Async` (DataStore `GetAsync`/`SetAsync`/`UpdateAsync` are the final official names)
+- Never append `Async` to a method that already ends in `Async` — DataStore `GetAsync`/`SetAsync`/`UpdateAsync` are the final official names; pcall every DataStore call, backoff on throttle
 - No API from the Removed list
-- DataStoreService calls: `GetAsync` / `SetAsync` / `UpdateAsync` are the official method names — the `Async` suffix is already part of the name; never invent an extra suffix (`GetAsyncAsync`, `UpdateAsyncAsync` do not exist). pcall every call, backoff on throttle
-- Character spawning uses `LoadCharacterAsync()`
-- No `table.foreach`, `table.foreachi`, `table.getn`
-- `ParticleEmitter2D` types differ from 3D `ParticleEmitter` (e.g. `SpreadAngle` float vs Vector2) — verify property types in docs before assigning
+- `Player.Chatted` is NOT removed (only `recipient` is deprecated) — do not delete working `Chatted` handlers
 
 If uncertain: https://create.roblox.com/docs/reference/engine
